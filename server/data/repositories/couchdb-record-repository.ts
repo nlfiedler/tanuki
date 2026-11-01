@@ -206,7 +206,7 @@ class CouchDBRecordRepository implements RecordRepository {
     // CPU activity is negligible with this approach, while the 'continuous' mode
     // keeps the CPU busy on both this system and the host running CouchDB.
     setInterval(async () => {
-      await this.database.changes(this.dbname, { since: 'now', limit: 1 });
+      await this.database.changes({ since: 'now', limit: 1 });
     }, this.heartbeat);
   }
 
