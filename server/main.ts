@@ -117,7 +117,12 @@ app.use(
 );
 // configure for development or production
 if (process.env.NODE_ENV === 'production') {
-  app.use(morgan('combined'));
+  // the 'combined' format with the response time (in milliseconds) appended
+  app.use(
+    morgan(
+      ':remote-addr - :remote-user [:date[clf]] ":method :url HTTP/:http-version" :status :res[content-length] ":referrer" ":user-agent" :response-time ms'
+    )
+  );
   ViteExpress.config({ mode: 'production' });
 } else {
   app.use(morgan('dev'));
