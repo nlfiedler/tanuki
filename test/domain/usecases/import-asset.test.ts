@@ -147,4 +147,33 @@ describe('ImportAsset use case', function () {
     expect(mockLocationRepository.findLocation).toHaveBeenCalledTimes(1);
     mock.clearAllMocks();
   });
+
+  test('should import an asset when reverse geocoding fails', async function () {
+    // arrange
+    const mockRecordRepository = recordRepositoryMock({});
+    const mockBlobRepository = blobRepositoryMock({});
+    const mockLocationRepository = locationRepositoryMock({
+      findLocation: mock(() => Promise.reject(new Error('geocode failed')))
+    });
+    const mockSearchRepository = searchRepositoryMock({});
+    const mockFaceStore = faceStoreMock({});
+    const filepath = './test/fixtures/IMG_0385.JPG';
+    const mimetype = 'image/jpeg';
+    const modified = new Date();
+    const usecase = ImportAsset({
+      recordRepository: mockRecordRepository,
+      blobRepository: mockBlobRepository,
+      locationRepository: mockLocationRepository,
+      searchRepository: mockSearchRepository,
+      faceStore: mockFaceStore
+    });
+    // act
+    const actual = await usecase(filepath, 'IMG_0385.JPG', mimetype, modified);
+    // assert
+    expect(actual.location).toBeNull();
+    expect(mockLocationRepository.findLocation).toHaveBeenCalledTimes(1);
+    expect(mockRecordRepository.putAsset).toHaveBeenCalledTimes(1);
+    expect(mockBlobRepository.storeBlob).toHaveBeenCalledTimes(1);
+    mock.clearAllMocks();
+  });
 });

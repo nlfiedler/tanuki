@@ -296,30 +296,7 @@ export async function getCoordinates(
   try {
     if (mimetype.startsWith('image/')) {
       const tags = await ExifReader.load(filepath);
-      if (Array.isArray(tags.GPSLatitudeRef?.value)) {
-        const coords = new Coordinates('N', [0, 0, 0], 'E', [0, 0, 0]);
-        if (tags.GPSLatitudeRef.value[0] === 'S') {
-          coords.setLatitudeRef('S');
-        }
-        if (Array.isArray(tags.GPSLatitude?.value)) {
-          const numbers = tags.GPSLatitude?.value as ExifNumberPairs;
-          coords.setLatitudeDegrees(numbers[0][0] / numbers[0][1]);
-          coords.setLatitudeMinutes(numbers[1][0] / numbers[1][1]);
-          coords.setLatitudeSeconds(numbers[2][0] / numbers[2][1]);
-        }
-        if (Array.isArray(tags.GPSLongitudeRef?.value)) {
-          if (tags.GPSLongitudeRef.value[0] === 'W') {
-            coords.setLongitudeRef('W');
-          }
-          if (Array.isArray(tags.GPSLongitude?.value)) {
-            const numbers = tags.GPSLongitude?.value as ExifNumberPairs;
-            coords.setLongitudeDegrees(numbers[0][0] / numbers[0][1]);
-            coords.setLongitudeMinutes(numbers[1][0] / numbers[1][1]);
-            coords.setLongitudeSeconds(numbers[2][0] / numbers[2][1]);
-          }
-        }
-        return coords;
-      }
+      return parseGpsCoords(tags);
     }
   } catch {
     // failed to read file/data for whatever reason
@@ -511,6 +488,10 @@ function parseGpsCoords(tags: any): Coordinates | null {
       coords.setLongitudeSeconds(numbers[2][0] / numbers[2][1]);
     }
   }
+  // Some tools strip location by blanking the GPS fields rather than removing
+  // them, leaving 0/0 rationals that evaluate to NaN; treat as no coordinates.
+  const [lat, lon] = coords.intoDecimals();
+  if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
   return coords;
 }
 

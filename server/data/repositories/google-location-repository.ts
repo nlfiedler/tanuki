@@ -45,7 +45,10 @@ class GoogleLocationRepository implements LocationRepository {
     while (retries < 10) {
       const response = await fetch(url.href);
       if (!response.ok) {
-        throw new Error('expected 200 response');
+        const body = await response.text();
+        throw new Error(
+          `geocode request failed: ${response.status} ${body.trim()}`
+        );
       }
       const result = await response.json();
       if (result.status === 'ZERO_RESULTS') {

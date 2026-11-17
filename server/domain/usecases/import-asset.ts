@@ -96,11 +96,16 @@ export default ({
       asset.metadata = metadata && metadata.hasValues() ? metadata : null;
 
       // attempt to fill in the city and region if the asset has GPS coordinates
-      // and a reverse gecoding location repository has been configured
+      // and a reverse gecoding location repository has been configured; a
+      // geocoding failure must not fail the import, just skip the location
       if (coords) {
-        const geocoded = await locationRepository.findLocation(coords);
-        if (geocoded !== null) {
-          asset.location = helpers.locationFromGeocoded(geocoded);
+        try {
+          const geocoded = await locationRepository.findLocation(coords);
+          if (geocoded !== null) {
+            asset.location = helpers.locationFromGeocoded(geocoded);
+          }
+        } catch (error: any) {
+          logger.warn('import-asset: reverse geocoding failed:', error);
         }
       }
       await recordRepository.putAsset(asset);
