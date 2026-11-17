@@ -332,7 +332,7 @@ async function buildPredicate(
   if (keyword == 'format') {
     return new SubtypeConstraint(atom.shift()!);
   }
-  if (keyword == 'filename') {
+  if (keyword == 'filename' || keyword == 'file') {
     return new FilenameConstraint(atom.shift()!);
   }
   if (keyword == 'loc') {

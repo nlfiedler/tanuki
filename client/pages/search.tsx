@@ -8,6 +8,7 @@ import {
   type Accessor,
   type JSX,
   Match,
+  Show,
   Suspense,
   Switch
 } from 'solid-js';
@@ -132,14 +133,31 @@ function Search() {
     sortOrder: selectedSortOrder()
   }));
   const [_, setParams] = useLocalStorage('browse-params', {});
-  const [assetsQuery] = createResource(scanParams, async (params) => {
-    const { data } = await client.query({
-      query: SCAN_ASSETS,
-      variables: buildParams(params)
-    });
-    return data;
-  });
-  const lastPage = () => assetsQuery()?.scan.lastPage ?? 1;
+  // Capture query failures (e.g. an unsupported predicate such as `foo:bar`)
+  // so the page can report them rather than silently showing no results.
+  const [assetsQuery] = createResource(
+    scanParams,
+    async (params): Promise<{ data?: Query; error?: string }> => {
+      try {
+        // errorPolicy is 'all' (see apollo-provider.tsx), so GraphQL errors
+        // are returned rather than thrown; network failures still throw
+        const { data, error } = await client.query({
+          query: SCAN_ASSETS,
+          variables: buildParams(params)
+        });
+        if (error) {
+          return { error: error.message };
+        }
+        return { data: data as Query };
+      } catch (error) {
+        return {
+          error: error instanceof Error ? error.message : String(error)
+        };
+      }
+    }
+  );
+  const results = () => assetsQuery()?.data?.scan.results;
+  const lastPage = () => assetsQuery()?.data?.scan.lastPage ?? 1;
   const onChange: JSX.EventHandlerWithOptionsUnion<
     HTMLInputElement,
     Event,
@@ -228,35 +246,44 @@ function Search() {
       </div>
 
       <Suspense fallback={<button class="button is-loading">...</button>}>
+        <Show when={assetsQuery()?.error}>
+          {(message) => (
+            <div class="container">
+              <div class="notification is-danger is-light">
+                Query error: {message()}
+              </div>
+            </div>
+          )}
+        </Show>
         <Switch>
           <Match when={galleryLayout() === 'rows'}>
             <JustifiedRows
-              results={assetsQuery()?.scan.results}
+              results={results()}
               onClick={(_, index) => beginBrowsing(index)}
             />
           </Match>
           <Match when={galleryLayout() === 'cards'}>
             <CardsGrid
-              results={assetsQuery()?.scan.results}
+              results={results()}
               selectedAssets={selectedAssets}
               onClick={(_, index) => beginBrowsing(index)}
             />
           </Match>
           <Match when={galleryLayout() === 'masonry'}>
             <MasonryGrid
-              results={assetsQuery()?.scan.results}
+              results={results()}
               onClick={(_, index) => beginBrowsing(index)}
             />
           </Match>
           <Match when={galleryLayout() === 'details'}>
             <ThumbList
-              results={assetsQuery()?.scan.results}
+              results={results()}
               onClick={(_, index) => beginBrowsing(index)}
             />
           </Match>
           <Match when={galleryLayout() === 'squares'}>
             <SquareGrid
-              results={assetsQuery()?.scan.results}
+              results={results()}
               onClick={(_, index) => beginBrowsing(index)}
             />
           </Match>

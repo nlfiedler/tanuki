@@ -315,6 +315,27 @@ describe('Query language support', function () {
       expect(bad.matches(asset)).toBeFalse();
     });
 
+    test('should accept file: as an alias for filename:', async function () {
+      const asset = new Asset('monday1')
+        .setChecksum('sha1-cafebabe')
+        .setFilename('img_1234.jpg')
+        .setByteLength(1024)
+        .setMediaType('image/jpeg')
+        .setImportDate(new Date(2018, 4, 31, 21, 10, 11));
+
+      const good = await parse('file:img_1234.jpg');
+      expect(good.matches(asset)).toBeTrue();
+
+      const bad = await parse('file:IMG_4321.JPG');
+      expect(bad.matches(asset)).toBeFalse();
+    });
+
+    test('should reject unsupported predicates', async function () {
+      await expect(parse('foobar:img_1234.jpg')).rejects.toThrow(
+        'unsupported predicate: foobar'
+      );
+    });
+
     test('should parse query and match by location', async function () {
       const asset = new Asset('monday1')
         .setChecksum('sha1-cafebabe')
