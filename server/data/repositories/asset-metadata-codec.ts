@@ -5,7 +5,7 @@ import { AssetMetadata } from 'tanuki/server/domain/entities/asset-metadata.ts';
 
 /**
  * Convert an AssetMetadata entity to a plain object suitable for persistence
- * as JSON (CouchDB/PouchDB sub-document, or the SQLite `raw` column for
+ * as JSON (CouchDB sub-document, or the SQLite `raw` column for
  * round-trip). Returns null if the metadata is null or carries no values.
  */
 export function metadataToDocument(

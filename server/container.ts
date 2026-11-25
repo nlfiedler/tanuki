@@ -49,7 +49,6 @@ import HideUnnamedPeople from 'tanuki/server/domain/usecases/hide-unnamed-people
 import SetPersonThumbnail from 'tanuki/server/domain/usecases/set-person-thumbnail.ts';
 import FixOriginalDates from 'tanuki/server/domain/usecases/fix-original-dates.ts';
 import { CouchDBRecordRepository } from 'tanuki/server/data/repositories/couchdb-record-repository.ts';
-import { PouchDBRecordRepository } from 'tanuki/server/data/repositories/pouchdb-record-repository.ts';
 import { SqliteRecordRepository } from 'tanuki/server/data/repositories/sqlite-record-repository.ts';
 import { SqliteFaceStore } from 'tanuki/server/data/repositories/sqlite-face-store.ts';
 import { LocalSyntheticDetector } from 'tanuki/server/data/repositories/local-synthetic-detector.ts';
@@ -91,8 +90,6 @@ if ('GOOGLE_MAPS_API_KEY' in process.env) {
 let RecordRepository: any = CouchDBRecordRepository;
 if ('SQLITE_DBPATH' in process.env) {
   RecordRepository = SqliteRecordRepository;
-} else if ('POUCHDB_PATH' in process.env) {
-  RecordRepository = PouchDBRecordRepository;
 }
 
 container.register({

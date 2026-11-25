@@ -8,7 +8,7 @@ import {
 
 /**
  * Plain object representation of synthetic data persisted on the asset
- * document (CouchDB / PouchDB sub-document). The `status` field is included
+ * document (CouchDB sub-document). The `status` field is included
  * so a single sub-document carries both the labels and their extraction state.
  */
 export interface SyntheticDocument {

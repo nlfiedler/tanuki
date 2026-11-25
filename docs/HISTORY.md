@@ -119,3 +119,7 @@ Added [PouchDB](https://pouchdb.com) support (again) as an alternative to CouchD
 ## May 2026
 
 Added image classification and face recognition with the face and person data stored in an SQLite database.
+
+## November 2026
+
+Removed [PouchDB](https://pouchdb.com) support (again): its `leveldown` native module no longer builds on newer Apple Silicon, and the project has not had a release since May 2024. CouchDB and SQLite remain.

@@ -30,7 +30,7 @@ The server follows a clean architecture with three layers:
 
 **Domain** (`server/domain/`) — Business logic organized as ~20 use cases (`GetAsset`, `ImportAsset`, `SearchAssets`, `EditAssets`, `ScanAssets`, etc.). Entities include Asset, Location, and Search. Use cases receive their dependencies via constructor injection.
 
-**Data** (`server/data/repositories/`) — Pluggable repositories. Database: CouchDB (default), PouchDB (set `POUCHDB_PATH`), or SQLite (set `SQLITE_DBPATH`). Blob storage: local filesystem (`ASSETS_PATH`) or remote Namazu (`NAMAZU_URL`). Location: Google Maps reverse geocoding if `GOOGLE_MAPS_API_KEY` is set, otherwise a dummy stub.
+**Data** (`server/data/repositories/`) — Pluggable repositories. Database: CouchDB (default) or SQLite (set `SQLITE_DBPATH`). Blob storage: local filesystem (`ASSETS_PATH`) or remote Namazu (`NAMAZU_URL`). Location: Google Maps reverse geocoding if `GOOGLE_MAPS_API_KEY` is set, otherwise a dummy stub.
 
 **Dependency Injection** (`server/container.ts`) — Awilix wires everything together. This is where the active repository implementations are selected based on environment variables.
 
@@ -43,7 +43,6 @@ The server follows a clean architecture with three layers:
 | `ASSETS_PATH` | Base directory for local asset storage |
 | `UPLOAD_PATH` | Temp directory for file uploads |
 | `DATABASE_URL/NAME/USER/PASSWORD` | CouchDB connection |
-| `POUCHDB_PATH` | Switches to PouchDB (ignores `DATABASE_*`) |
 | `SQLITE_DBPATH` | Switches to SQLite (ignores `DATABASE_*`) |
 | `NAMAZU_URL` | Switches to remote blob store |
 | `GOOGLE_MAPS_API_KEY` | Enables reverse geocoding |

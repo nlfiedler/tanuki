@@ -15,7 +15,7 @@ import { type SyntheticStatus } from 'tanuki/server/domain/entities/synthetic-da
  * job queue. A single implementation backs every deployment regardless of
  * which `RecordRepository` holds the assets, because binary embeddings, face
  * crops, high-churn cluster mutations, and the job queue all want
- * relational/BLOB semantics that CouchDB/PouchDB serve poorly.
+ * relational/BLOB semantics that CouchDB serves poorly.
  *
  * Slice 2 implements the `synthetic_jobs` queue; the face/person methods are
  * declared here but not yet implemented (Phase 2).

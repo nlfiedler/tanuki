@@ -2,7 +2,7 @@
 
 ## Stores
 
-Regardless of which records backend is configured (CouchDB, PouchDB, or SQLite), face and person data always live in a separate SQLite database at `FACE_STORE_PATH`. A typical deployment therefore spans more than one store: the records database, a blob store for file content (local `ASSETS_PATH` or a remote [namazu](https://github.com/nlfiedler/namazu) server via `NAMAZU_URL`), and the face store. In a container, point `FACE_STORE_PATH` at a mounted volume so the face database persists across restarts.
+Regardless of which records backend is configured (CouchDB or SQLite), face and person data always live in a separate SQLite database at `FACE_STORE_PATH`. A typical deployment therefore spans more than one store: the records database, a blob store for file content (local `ASSETS_PATH` or a remote [namazu](https://github.com/nlfiedler/namazu) server via `NAMAZU_URL`), and the face store. In a container, point `FACE_STORE_PATH` at a mounted volume so the face database persists across restarts.
 
 ## Database
 

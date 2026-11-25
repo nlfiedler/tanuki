@@ -125,7 +125,7 @@ const REPRESENTATIVE_ORDER =
 
 /**
  * SQLite-backed {@link FaceStore}. Lives in its own database file, separate
- * from any asset store, so the same code path serves CouchDB, PouchDB, and
+ * from any asset store, so the same code path serves both CouchDB and
  * SQLite deployments alike.
  */
 class SqliteFaceStore implements FaceStore {
