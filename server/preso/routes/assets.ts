@@ -6,6 +6,8 @@ import express from 'express';
 import multer from 'multer';
 import container from 'tanuki/server/container.ts';
 import logger from 'tanuki/server/logger.ts';
+import { NamazuBlobRepository } from 'tanuki/server/data/repositories/namazu-blob-repository.ts';
+import { createBlobProxyRouter } from 'tanuki/server/preso/routes/blob-proxy.ts';
 import {
   MAX_RENDER_DIMENSION,
   parsePositiveInt,
@@ -14,10 +16,10 @@ import {
 
 const settings: any = container.resolve('settingsRepository');
 const importAsset: any = container.resolve('importAsset');
-// This router assumes that the blob repository implementation is going to be
-// LocalBlobRepository, which generates URLs that map to the endpoints defined
-// by this router. The coupling is bidirectional since the routes defined here
-// will invoke methods on LocalBlobRepository to get the local asset path.
+// Both blob repositories generate URLs that map to the endpoints of this router.
+// For NamazuBlobRepository the proxy router (below) handles all of the GET
+// requests. Otherwise, the GET routes defined here assume LocalBlobRepository
+// and invoke its methods to get the local asset path.
 const blobs: any = container.resolve('blobRepository');
 const records: any = container.resolve('recordRepository');
 
@@ -57,6 +59,11 @@ router.post(
     res.json({ ok: true, assetId: asset.key });
   }
 );
+
+// must come before the routes that read from the local blob store
+if (blobs instanceof NamazuBlobRepository) {
+  router.use(createBlobProxyRouter(blobs));
+}
 
 router.get('/preview/:id', async function (req, res, _next) {
   const id = req.params.id;

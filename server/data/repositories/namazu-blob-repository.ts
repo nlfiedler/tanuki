@@ -22,15 +22,34 @@ class NamazuBlobRepository implements BlobRepository {
     assert.ok(this.baseurl, 'missing NAMAZU_URL environment variable');
   }
 
-  makeAssetUrl(assetId: string): string {
-    return this.baseurl + '/assets/' + assetId;
+  /**
+  URL of the full asset on the namazu server, for use only by this server since
+  the browser may not be able to reach namazu.
+  */
+  remoteAssetUrl(assetId: string): string {
+    return `${this.baseurl}/assets/${assetId}`;
+  }
+
+  /**
+  URL of a thumbnail on the namazu server.
+  */
+  remoteThumbnailUrl(assetId: string, width: number, height: number): string {
+    return `${this.baseurl}/thumbnail/${width}/${height}/${assetId}`;
+  }
+
+  /**
+  URL of a preview on the namazu server; the caller must add the width or height
+  as a query parameter.
+  */
+  remotePreviewUrl(assetId: string): string {
+    return `${this.baseurl}/preview/${assetId}`;
   }
 
   /**
   @inheritdoc
   */
   async storeBlob(filepath: string, asset: Asset) {
-    const url = this.makeAssetUrl(asset.key);
+    const url = this.remoteAssetUrl(asset.key);
     let retries = 0;
     while (retries < 10) {
       try {
@@ -68,7 +87,7 @@ class NamazuBlobRepository implements BlobRepository {
   @inheritdoc
   */
   async deleteBlob(assetId: string) {
-    const url = this.makeAssetUrl(assetId);
+    const url = this.remoteAssetUrl(assetId);
     const request = new Request(url, { method: 'DELETE' });
     const response = await fetch(request);
     if (!response.ok) {
@@ -84,7 +103,7 @@ class NamazuBlobRepository implements BlobRepository {
     start: number,
     end: number
   ): Promise<Buffer> {
-    const url = this.makeAssetUrl(assetId);
+    const url = this.remoteAssetUrl(assetId);
     const response = await fetch(url, {
       headers: { Range: `bytes=${start}-${end}` }
     });
@@ -109,14 +128,16 @@ class NamazuBlobRepository implements BlobRepository {
   @inheritdoc
   */
   assetUrl(assetId: string): string {
-    return this.makeAssetUrl(assetId);
+    // proxied by an endpoint defined in preso/routes/blob-proxy.ts
+    return `/assets/raw/${assetId}`;
   }
 
   /**
   @inheritdoc
   */
   thumbnailUrl(assetId: string, width: number, height: number): string {
-    return `${this.baseurl}/thumbnail/${width}/${height}/${assetId}`;
+    // proxied by an endpoint defined in preso/routes/blob-proxy.ts
+    return `/assets/thumbnail/${width}/${height}/${assetId}`;
   }
 
   /**
@@ -128,7 +149,8 @@ class NamazuBlobRepository implements BlobRepository {
   ): string {
     const param =
       'width' in opts ? `width=${opts.width}` : `height=${opts.height}`;
-    return `${this.baseurl}/preview/${assetId}?${param}`;
+    // proxied by an endpoint defined in preso/routes/blob-proxy.ts
+    return `/assets/preview/${assetId}?${param}`;
   }
 
   /**

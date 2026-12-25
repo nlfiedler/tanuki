@@ -21,7 +21,7 @@ describe('NamazuBlobRepository', function () {
     // arrange
     const assetId =
       'MjAxOC8wNS8zMS8yMTAwLzAxYng1enprYmthY3Rhdjl3ZXZnZW1tdnJ6LmpwZw==';
-    const expected = 'https://example.com/assets/' + assetId;
+    const expected = '/assets/raw/' + assetId;
     const settingsRepository = new EnvSettingsRepository();
     settingsRepository.set('NAMAZU_URL', 'https://example.com');
     const sut = new NamazuBlobRepository({ settingsRepository });
@@ -35,7 +35,7 @@ describe('NamazuBlobRepository', function () {
     // arrange
     const assetId =
       'MjAxOC8wNS8zMS8yMTAwLzAxYng1enprYmthY3Rhdjl3ZXZnZW1tdnJ6LmpwZw==';
-    const expected = 'https://example.com/thumbnail/480/320/' + assetId;
+    const expected = '/assets/thumbnail/480/320/' + assetId;
     const settingsRepository = new EnvSettingsRepository();
     settingsRepository.set('NAMAZU_URL', 'https://example.com');
     const sut = new NamazuBlobRepository({ settingsRepository });
@@ -52,7 +52,7 @@ describe('NamazuBlobRepository', function () {
     settingsRepository.set('NAMAZU_URL', 'https://example.com');
     const sut = new NamazuBlobRepository({ settingsRepository });
     expect(sut.previewUrl(assetId, { width: 800 })).toEqual(
-      `https://example.com/preview/${assetId}?width=800`
+      `/assets/preview/${assetId}?width=800`
     );
   });
 
@@ -63,7 +63,20 @@ describe('NamazuBlobRepository', function () {
     settingsRepository.set('NAMAZU_URL', 'https://example.com');
     const sut = new NamazuBlobRepository({ settingsRepository });
     expect(sut.previewUrl(assetId, { height: 600 })).toEqual(
-      `https://example.com/preview/${assetId}?height=600`
+      `/assets/preview/${assetId}?height=600`
+    );
+  });
+
+  test('should produce remote URLs for use by the proxy', function () {
+    const settingsRepository = new EnvSettingsRepository();
+    settingsRepository.set('NAMAZU_URL', 'https://example.com/');
+    const sut = new NamazuBlobRepository({ settingsRepository });
+    expect(sut.remoteAssetUrl('abc')).toEqual('https://example.com/assets/abc');
+    expect(sut.remoteThumbnailUrl('abc', 480, 320)).toEqual(
+      'https://example.com/thumbnail/480/320/abc'
+    );
+    expect(sut.remotePreviewUrl('abc')).toEqual(
+      'https://example.com/preview/abc'
     );
   });
 

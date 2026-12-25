@@ -81,7 +81,7 @@ The application is configured using environment variables.
 - **LOG_LEVEL**
   - One of the Winston [logging levels](https://github.com/winstonjs/winston?tab=readme-ov-file#logging-levels)
 - **NAMAZU_URL**
-  - URL for the [namazu](https://github.com/nlfiedler/namazu) blob store. If not set, assets will be stored in `ASSETS_PATH`.
+  - URL for the [namazu](https://github.com/nlfiedler/namazu) blob store. If not set, assets will be stored in `ASSETS_PATH`. Only the Tanuki server needs to reach this URL; browsers receive the assets by way of Tanuki.
 - **NODE_ENV**
   - If set to `production`, changes the logging format. Some 3rd party modules may alter their behavior slightly.
 - **ORPHAN_SWEEP_INTERVAL_MS**
